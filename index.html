@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrioGuard AI — Threat Intelligence Dashboard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f5f3ff',
+                            100: '#ede9fe',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#1e1b4b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            background-image: radial-gradient(#e2e8f0 0.75px, transparent 0.75px);
+            background-size: 16px 16px;
+        }
+    </style>
+</head>
+<body class="text-slate-800 font-sans min-h-screen flex flex-col justify-between antialiased">
+
+    <!-- HEADER -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-50 px-8 py-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3.5">
+                <div class="bg-indigo-600 text-white p-2.5 rounded-xl shadow-md shadow-indigo-500/20">
+                    <i class="fa-solid fa-shield-halved text-lg"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg font-extrabold tracking-tight text-slate-900">TrioGuard</h1>
+                        <span class="bg-slate-100 text-slate-600 text-[10px] font-semibold font-mono px-2 py-0.5 rounded-md border border-slate-200">
+                            LangGraph v1.0
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500 font-medium">Agentic Phishing Detection Engine</p>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-3">
+                <div class="inline-flex items-center gap-2 text-xs font-semibold text-emerald-700 bg-emerald-50 px-3.5 py-1.5 rounded-full border border-emerald-200/80 shadow-sm">
+                    <span class="relative flex h-2 w-2">
+                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                      <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                    </span>
+                    Playwright Pipeline Ready
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="max-w-7xl mx-auto w-full px-8 py-8 flex-1 space-y-8">
+
+        <!-- SEARCH INPUT SECTION -->
+        <section class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm shadow-slate-200/50">
+            <form id="urlForm" onsubmit="handleAnalyze(event)" class="flex flex-col sm:flex-row gap-3">
+                <div class="relative flex-1">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
+                        <i class="fa-solid fa-link text-sm"></i>
+                    </div>
+                    <input type="url" id="targetUrl" required
+                           value="https://www.flipkart.com/"
+                           placeholder="Enter target URL for real-time analysis..."
+                           class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:outline-none text-slate-900 font-mono text-sm transition-all duration-200">
+                </div>
+                <button type="submit" 
+                        class="bg-slate-900 hover:bg-slate-800 text-white font-semibold px-8 py-3 rounded-xl transition-all duration-200 flex items-center justify-center gap-2 shadow-sm active:scale-[0.99]">
+                    <i class="fa-solid fa-bolt text-indigo-400 text-xs"></i>
+                    <span>Run Analysis</span>
+                </button>
+            </form>
+        </section>
+
+        <!-- HERO CENTRED FINAL VERDICT CARD -->
+
+<section class="max-w-4xl mx-auto">
+    <div class="bg-white rounded-3xl p-8 border border-slate-200/90 shadow-xl shadow-slate-200/60 relative overflow-hidden text-center">
+        <!-- Decorative Glow -->
+        <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-96 h-96 bg-emerald-100/50 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 flex flex-col items-center">
+            <span class="text-xs font-bold text-slate-400 uppercase tracking-widest bg-slate-100 px-3.5 py-1 rounded-full border border-slate-200/60">
+                Final System Verdict
+            </span>
+
+            <!-- Massive Centered Badge -->
+            <div class="my-5 flex items-center justify-center">
+                <div id="verdictBadge" class="bg-emerald-50 text-emerald-700 border-2 border-emerald-300/80 px-8 py-3.5 rounded-2xl flex items-center gap-3.5 text-3xl font-extrabold shadow-md shadow-emerald-500/10 tracking-tight">
+                    <i id="verdictIcon" class="fa-solid fa-shield-check text-emerald-600 text-3xl"></i>
+                    <span id="verdictText">LEGITIMATE</span>
+                </div>
+            </div>
+
+            <p id="verdictSubtext" class="text-slate-500 text-xs max-w-lg mx-auto font-medium leading-relaxed">
+                Evaluated with high confidence by TrioGuard multi-agent consensus. All visual, structural, and code indicators reflect standard verified behavior.
+            </p>
+
+            <!-- Key Stats Ribbon -->
+            <div class="mt-7 pt-6 border-t border-slate-100 w-full grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
+                <div class="bg-slate-50/80 p-3 rounded-xl border border-slate-200/60">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Risk Score</span>
+                    <span id="scoreNumber" class="text-base font-extrabold text-slate-900 font-mono mt-0.5 block">0.0 / 1.0</span>
+                </div>
+                <div class="bg-slate-50/80 p-3 rounded-xl border border-slate-200/60">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Is Phishing</span>
+                    <span id="isPhishingText" class="text-base font-extrabold text-emerald-600 font-mono mt-0.5 block">False</span>
+                </div>
+                <div class="bg-slate-50/80 p-3 rounded-xl border border-slate-200/60">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Short-Circuited</span>
+                    <span id="shortCircuitedText" class="text-base font-extrabold text-slate-700 font-mono mt-0.5 block">False</span>
+                </div>
+                <div class="bg-slate-50/80 p-3 rounded-xl border border-slate-200/60">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Consensus Nodes</span>
+                    <!-- FIXED: Corrected from 4 / 4 to 3 / 3 -->
+                    <span id="consensusNodesText" class="text-base font-extrabold text-indigo-600 font-mono mt-0.5 block">3 / 3 Passed</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+        <!-- PLAYWRIGHT MINI BROWSER + INSPECTED METRICS SECTION -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- LEFT 8 COLS: PLAYWRIGHT MINI BROWSER WINDOW -->
+            <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/90 shadow-sm shadow-slate-200/50 overflow-hidden flex flex-col">
+                
+                <!-- BROWSER TOP CHROME / NAVBAR -->
+                <div class="bg-slate-100/90 border-b border-slate-200/80 px-4 py-3 flex items-center justify-between gap-3">
+                    <!-- Window Controls (Red/Yellow/Green Dots) -->
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <span class="w-3 h-3 rounded-full bg-rose-400/90 border border-rose-500/30 inline-block"></span>
+                        <span class="w-3 h-3 rounded-full bg-amber-400/90 border border-amber-500/30 inline-block"></span>
+                        <span class="w-3 h-3 rounded-full bg-emerald-400/90 border border-emerald-500/30 inline-block"></span>
+                    </div>
+
+                    <!-- Navigation Arrows & Refresh -->
+                    <div class="flex items-center gap-2 text-slate-400 text-xs shrink-0">
+                        <i class="fa-solid fa-chevron-left hover:text-slate-600 cursor-pointer"></i>
+                        <i class="fa-solid fa-chevron-right hover:text-slate-600 cursor-pointer"></i>
+                        <i class="fa-solid fa-rotate-right hover:text-slate-600 cursor-pointer ml-1"></i>
+                    </div>
+
+                    <!-- URL Bar -->
+                    <div class="flex-1 bg-white border border-slate-200/90 rounded-lg px-3 py-1 flex items-center gap-2 shadow-inner text-xs font-mono text-slate-700 truncate max-w-md mx-auto">
+                        <i class="fa-solid fa-lock text-emerald-500 text-[10px]"></i>
+                        <span id="browserUrlBar" class="truncate">https://www.flipkart.com/</span>
+                    </div>
+
+                    <!-- Playwright Active Tag -->
+                    <div class="shrink-0">
+                        <span class="bg-indigo-50 text-indigo-700 border border-indigo-200/80 text-[10px] font-semibold font-mono px-2.5 py-1 rounded-md flex items-center gap-1.5">
+                            <i class="fa-solid fa-camera text-indigo-500"></i>
+                            <span class="hidden sm:inline">Playwright Instance</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- BROWSER VIEWPORT FRAME -->
+                <div class="relative bg-slate-900 w-full h-[420px] overflow-hidden flex items-center justify-center group">
+                    <!-- Live Iframe Viewport -->
+                    <iframe id="browserViewport" 
+                            src="https://www.flipkart.com/" 
+                            class="w-full h-full border-none bg-white opacity-95 transition-all duration-300">
+                    </iframe>
+
+                    <!-- Playwright Inspection Badge Overlay -->
+                    <div class="absolute bottom-3 right-3 bg-slate-900/90 text-white text-[11px] font-mono px-3 py-1.5 rounded-lg border border-slate-700 backdrop-blur flex items-center gap-2 shadow-lg">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span>Captured Screenshot Stream</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- RIGHT 4 COLS: INSPECTION TARGET & SCORE DETAILS -->
+            <div class="lg:col-span-4 space-y-6">
+
+                <!-- SCORE METER CARD -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm shadow-slate-200/50">
+                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Risk Score Gauge</span>
+                    <div class="mt-4">
+                        <div class="flex justify-between items-baseline">
+                            <span class="text-xs font-semibold text-slate-500">Threat Level</span>
+                            <span class="text-sm font-bold text-emerald-600 font-mono">0% (Safe)</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-3 mt-2 overflow-hidden border border-slate-200/60 p-0.5">
+                            <div id="scoreBar" class="bg-emerald-500 h-2 rounded-full transition-all duration-1000" style="width: 5%"></div>
+                        </div>
+                        <div class="flex justify-between text-[10px] font-mono text-slate-400 mt-2">
+                            <span>0.0</span>
+                            <span>0.5</span>
+                            <span>1.0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PLAYWRIGHT RUNTIME METRICS -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm shadow-slate-200/50 space-y-4">
+                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Playwright Browser Session</span>
+                    
+                    <div class="space-y-3 text-xs">
+                        <div class="flex justify-between items-center py-1.5 border-b border-slate-100">
+                            <span class="text-slate-500 flex items-center gap-2">
+                                <i class="fa-solid fa-server text-indigo-500 text-xs"></i> HTTP Status:
+                            </span>
+                            <span class="font-mono font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200/60">200 OK</span>
+                        </div>
+
+                        <div class="flex justify-between items-center py-1.5 border-b border-slate-100">
+                            <span class="text-slate-500 flex items-center gap-2">
+                                <i class="fa-solid fa-stopwatch text-indigo-500 text-xs"></i> Page Render Time:
+                            </span>
+                            <span class="font-mono text-slate-800 font-semibold">1.24s</span>
+                        </div>
+
+                        <div class="flex justify-between items-center py-1.5 border-b border-slate-100">
+                            <span class="text-slate-500 flex items-center gap-2">
+                                <i class="fa-solid fa-expand text-indigo-500 text-xs"></i> Viewport Size:
+                            </span>
+                            <span class="font-mono text-slate-800 font-semibold">1280 × 800</span>
+                        </div>
+
+                        <div class="flex justify-between items-center py-1.5">
+                            <span class="text-slate-500 flex items-center gap-2">
+                                <i class="fa-solid fa-certificate text-indigo-500 text-xs"></i> SSL Certificate:
+                            </span>
+                            <span class="font-mono text-emerald-600 font-semibold">Valid (TLS 1.3)</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- AGENT SIGNAL BREAKDOWN -->
+        <section class="space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-layer-group text-indigo-500"></i> Agent Intelligence Breakdown
+                </h2>
+                <span class="text-xs text-slate-500 font-medium">3 Specialized Models Active</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+                <!-- AGENT 1 -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm shadow-slate-200/50 flex flex-col justify-between hover:border-slate-300 transition-all">
+                    <div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-[10px] font-extrabold font-mono bg-indigo-50 text-indigo-600 px-2.5 py-1 rounded-md border border-indigo-100">NODE 01</span>
+                            <span class="bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
+                                Passed
+                            </span>
+                        </div>
+                        <h3 class="font-bold text-slate-900 mt-3 text-base">URL Heuristics</h3>
+                        <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                            Analyzes domain structures, suspicious TLDs, IP hosting, and typosquatting signals.
+                        </p>
+                    </div>
+                    <div class="mt-5 pt-4 border-t border-slate-100 space-y-2 text-xs font-medium">
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Raw IP Address:</span>
+                            <span class="font-mono text-slate-800">False</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Typosquatting:</span>
+                            <span class="font-mono text-slate-800">False</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AGENT 2 -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm shadow-slate-200/50 flex flex-col justify-between hover:border-slate-300 transition-all">
+                    <div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-[10px] font-extrabold font-mono bg-blue-50 text-blue-600 px-2.5 py-1 rounded-md border border-blue-100">NODE 02</span>
+                            <span class="bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
+                                Passed
+                            </span>
+                        </div>
+                        <h3 class="font-bold text-slate-900 mt-3 text-base">Visual Vision (Playwright)</h3>
+                        <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                            Inspects Playwright screenshot render to detect logo impersonation & login traps.
+                        </p>
+                    </div>
+                    <div class="mt-5 pt-4 border-t border-slate-100 space-y-2 text-xs font-medium">
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Detected Logo:</span>
+                            <span class="font-mono text-indigo-600 font-semibold">Flipkart</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Fake Login Form:</span>
+                            <span class="font-mono text-slate-800">False</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AGENT 3 -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm shadow-slate-200/50 flex flex-col justify-between hover:border-slate-300 transition-all">
+                    <div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-[10px] font-extrabold font-mono bg-purple-50 text-purple-600 px-2.5 py-1 rounded-md border border-purple-100">NODE 03</span>
+                            <span class="bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
+                                Passed
+                            </span>
+                        </div>
+                        <h3 class="font-bold text-slate-900 mt-3 text-base">DOM & Source Code</h3>
+                        <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                            Inspects form endpoints, password inputs, external resource hosts, and JS obfuscation.
+                        </p>
+                    </div>
+                    <div class="mt-5 pt-4 border-t border-slate-100 space-y-2 text-xs font-medium">
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Form Mismatch:</span>
+                            <span class="font-mono text-slate-800">False</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Obfuscated JS:</span>
+                            <span class="font-mono text-slate-800">False</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- AGGREGATED REASONING CONSOLE -->
+        <section class="space-y-4">
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-code text-indigo-500"></i> Consensus Technical Audit Log
+            </h2>
+
+            <div class="bg-slate-900 rounded-2xl p-6 shadow-xl shadow-slate-900/10 border border-slate-800 font-mono text-xs leading-relaxed text-slate-300 space-y-5">
+                <div class="border-b border-slate-800/80 pb-4">
+                    <span class="text-indigo-400 font-semibold text-xs">[Node 1: URL Analysis]</span>
+                    <p class="mt-1.5 text-slate-300 font-sans text-xs">
+                        The URL uses the legitimate domain <code class="text-indigo-300 font-mono">flipkart.com</code> with a standard 'www' subdomain, showing no signs of brand impersonation or suspicious characteristics.
+                    </p>
+                </div>
+
+                <div class="border-b border-slate-800/80 pb-4">
+                    <span class="text-blue-400 font-semibold text-xs">[Node 2: Visual Analysis (Playwright Captured)]</span>
+                    <p class="mt-1.5 text-slate-300 font-sans text-xs">
+                        The screenshot displays the official Flipkart logo and branding prominently in the top left corner. The overall design, layout, and content, including product listings and promotional banners, are consistent with a legitimate e-commerce website.
+                    </p>
+                </div>
+
+                <div>
+                    <span class="text-purple-400 font-semibold text-xs">[Node 3: DOM Analysis]</span>
+                    <p class="mt-1.5 text-slate-300 font-sans text-xs">
+                        The provided HTML snippet appears to be a legitimate part of the Flipkart website. All external resources consistently point to <code class="text-purple-300 font-mono">flipkart.com</code> or <code class="text-purple-300 font-mono">flixcart.com</code> domains. No JavaScript obfuscation techniques were detected.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200/80 py-6 px-8 text-center text-xs text-slate-500 font-medium">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3">
+            <span>TrioGuard AI Threat Defense Platform &copy; 2026</span>
+            <span class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span> Orchestrated via LangGraph Framework & Playwright Engine
+            </span>
+        </div>
+    </footer>
+
+    <!-- HELPER SCRIPT TO UPDATE BROWSER VIEWPORT ON SUBMIT -->
+    <script>
+        function handleAnalyze(event) {
+            event.preventDefault();
+            const inputUrl = document.getElementById('targetUrl').value;
+            document.getElementById('browserUrlBar').textContent = inputUrl;
+            document.getElementById('browserViewport').src = inputUrl;
+        }
+    </script>
+
+</body>
+</html>
