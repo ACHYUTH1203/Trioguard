@@ -1,14 +1,9 @@
-import os
+import json
 from pathlib import Path
 from typing import Optional, Type, TypeVar, Union, List, Dict, Any
-from dotenv import load_dotenv
 from pydantic import BaseModel
-from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.messages import SystemMessage, HumanMessage
-
-# Force load .env from project root directory regardless of execution context
-env_path = Path(__file__).resolve().parent / ".env"
-load_dotenv(dotenv_path=env_path)
+from langchain_ollama import ChatOllama
 
 # Generic type variable for Pydantic response models
 T = TypeVar("T", bound=BaseModel)
@@ -20,67 +15,65 @@ DEFAULT_BASE_SYSTEM_PROMPT = (
     "or deceptive characteristics before forming your verdict."
 )
 
+CONFIG_PATH = Path(__file__).resolve().parent / "models_config.json"
+
+
+def get_default_model() -> str:
+    """Reads the default local model from models_config.json."""
+    if CONFIG_PATH.exists():
+        try:
+            with open(CONFIG_PATH, "r") as f:
+                config = json.load(f)
+                return config.get("default_model", "qwen2.5:3b")
+        except Exception:
+            pass
+    return "qwen2.5:3b"
+
 
 def generate_response(
     human_input: Union[str, List[Union[str, Dict[str, Any]]]],
     response_schema: Type[T],
     agent_system_prompt: Optional[str] = None,
     temperature: float = 0.0,
-    model_name: str = "gemini-2.5-flash",
+    model_name: Optional[str] = None,
 ) -> T:
     """
-    Centralized LLM invocation function used by all TrioGuard agents.
+    Centralized local LLM invocation function using Ollama exclusively.
 
     Args:
-        human_input: Text string or multimodal list payload (e.g., text + base64 image).
-        response_schema: Pydantic model class defining the expected structured JSON output.
-        agent_system_prompt: Optional agent-specific instructions to append to the base prompt.
-        temperature: Model sampling temperature (default 0.0 for deterministic analysis).
-        model_name: Gemini model target (defaults to active 'gemini-2.5-flash').
+        human_input: Text string or multimodal payload (e.g., text + image).
+        response_schema: Pydantic model class defining expected structured JSON output.
+        agent_system_prompt: Optional agent-specific instructions.
+        temperature: Model sampling temperature (default 0.0).
+        model_name: Optional model override (used by evaluation script).
 
     Returns:
         An instance of the provided response_schema Pydantic model.
     """
-    # Check for API Key under both common environment variable names
-    api_key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
-    if not api_key:
-        raise ValueError("Neither GEMINI_API_KEY nor GOOGLE_API_KEY environment variable was found.")
+    # Use specified model (evaluation mode) or fallback to config default (frontend mode)
+    target_model = model_name or get_default_model()
 
-    # 1. Initialize Gemini LLM instance using explicit google_api_key parameter
-    try:
-        llm = ChatGoogleGenerativeAI(
-            model=model_name,
-            temperature=temperature,
-            google_api_key=api_key,
-            api_key=api_key
-        )
-    except Exception:
-        # Fallback for older langchain-google-genai parameter signatures
-        llm = ChatGoogleGenerativeAI(
-            model=model_name,
-            temperature=temperature,
-            google_api_key=api_key
-        )
+    # Initialize local ChatOllama instance
+    llm = ChatOllama(
+        model=target_model,
+        temperature=temperature,
+        format="json"
+    )
 
-    # 2. Enforce structured Pydantic output
+    # Enforce structured Pydantic output mapping
     structured_llm = llm.with_structured_output(response_schema)
 
-    # 3. Build System Prompt (Base + Optional Agent Prompt)
+    # Build System Prompt
     full_system_prompt = DEFAULT_BASE_SYSTEM_PROMPT
     if agent_system_prompt:
         full_system_prompt += f"\n\n[Agent Specific Guidelines]:\n{agent_system_prompt}"
 
-    # 4. Construct Message Payload
+    # Construct Message Payload
     messages = [
-        SystemMessage(content=full_system_prompt)
+        SystemMessage(content=full_system_prompt),
+        HumanMessage(content=human_input)
     ]
 
-    # Handle string vs multimodal/list inputs
-    if isinstance(human_input, str):
-        messages.append(HumanMessage(content=human_input))
-    else:
-        messages.append(HumanMessage(content=human_input))
-
-    # 5. Invoke LLM and return structured Pydantic model object
+    # Execute local inference and return Pydantic object
     result: T = structured_llm.invoke(messages)
     return result

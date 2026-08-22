@@ -1,0 +1,10 @@
+{
+  "dataset_path": "PhiUSIIL_Phishing_URL_Dataset.csv",
+  "sample_size": 200,
+  "default_model": "qwen2.5:3b",
+  "evaluation_models": [
+    "qwen2.5:3b",
+    "llama3.2:3b",
+    "mistral:latest"
+  ]
+}
